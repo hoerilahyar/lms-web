@@ -46,20 +46,6 @@ src/
 └── proxy.ts    Redirects unauthenticated users to /login
 ```
 
-## API Contract
-All responses use this format:
-```json
-{ "success": true, "message": "OK", "data": {} }
-```
-
-| Method | Path | Request | `data` |
-|---|---|---|---|
-| POST | `/auth/login` | `{ email, password }` | `{ token, user: { id, name, email, role } }` |
-| GET | `/dashboard` | Bearer token | `{ stats: [{ label, value, unit? }], courses: [{ id, title, metric }] }` |
-
-- `role` is `instructor` or `student`.
-- `metric` is the student count (instructor) or progress percentage (student).
-
 ## Scripts
 | Command | Description |
 |---|---|
