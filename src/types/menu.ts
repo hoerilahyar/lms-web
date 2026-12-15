@@ -1,5 +1,5 @@
 export interface NavItem {
-  id: string;
+  id: number;
   label: string;
   href: string;
   /** Icon name from components/ui/Icon.tsx. Unknown names fall back to the default icon. */

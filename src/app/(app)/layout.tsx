@@ -11,11 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const menu = await menuService.get(accessToken).catch(async (error) => {
     await handleUnauthorized(error);
     // Menu failed to load (API error or invalid shape): still render the page with the fallback menu.
-    // logger.warn("Menu unavailable, using fallback", { role: user.role });
-    logger.error("Failed to load menu", {
-      role: user.role,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    logger.warn("Menu unavailable, using fallback", { role: user.role });
     return FALLBACK_MENU[user.role];
   });
 
