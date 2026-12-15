@@ -1,11 +1,12 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { env } from "@/lib/config/env";
 import type { LoginResult } from "@/types/auth";
 
-// Tokens and user data are stored in an encrypted format (AES-256-GCM) within httpOnly cookies,
-// ensuring they cannot be read or modified from the browser.
+// Token dan data user disimpan terenkripsi (AES-256-GCM) di cookie httpOnly,
+// sehingga tidak bisa dibaca atau diubah dari browser.
 export type Session = LoginResult & { expiresAt: number };
 
 const key = createHash("sha256").update(env.SESSION_SECRET).digest();
@@ -40,11 +41,12 @@ export async function createSession(result: LoginResult) {
   });
 }
 
-export async function getSession(): Promise<Session | null> {
+/** Di-cache per request, aman dipanggil berkali-kali. */
+export const getSession = cache(async (): Promise<Session | null> => {
   const value = (await cookies()).get(env.SESSION_COOKIE_NAME)?.value;
   const session = value ? decrypt(value) : null;
   return session && session.expiresAt > Date.now() ? session : null;
-}
+});
 
 export async function destroySession() {
   (await cookies()).delete(env.SESSION_COOKIE_NAME);

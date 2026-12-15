@@ -33,20 +33,20 @@ async function request<T>(
     });
   } catch (error) {
     logger.error("API unreachable", { method, path: url.pathname });
-    throw new ApiError("Unable to connect the API server", 0, error);
+    throw new ApiError("Unable to reach the API server", 0, error);
   }
 
   const result = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
   if (!response.ok || !result?.success) {
-    logger.warn("The API rejected the request", { method, path: url.pathname, status: response.status });
+    logger.warn("API rejected request", { method, path: url.pathname, status: response.status });
     throw new ApiError(result?.message ?? "Request failed", response.status, result);
   }
 
   return result.data;
 }
 
-/** All methods return the `data` content from the API response. */
+/** Semua method mengembalikan isi `data` dari respons API. */
 export const api = {
   get: <T>(url: string, options?: ApiRequestOptions) => request<T>("GET", url, undefined, options),
   post: <T>(url: string, body?: unknown, options?: ApiRequestOptions) => request<T>("POST", url, body, options),

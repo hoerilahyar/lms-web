@@ -22,9 +22,3 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-
-@layer components {
-  .card { @apply block rounded-xl border border-foreground/15 p-4; }
-  .btn { @apply rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white; }
-  .input { @apply w-full rounded-lg border border-foreground/20 bg-transparent px-3 py-2; }
-}
