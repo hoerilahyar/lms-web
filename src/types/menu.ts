@@ -9,3 +9,14 @@ export interface NavItem {
   /** Page does not exist yet: rendered disabled. */
   soon?: boolean;
 }
+
+/** One row of GET /menus (admin list). */
+export interface MenuRow {
+  id: number;
+  code: string;
+  label: string;
+  href: string;
+  icon?: string;
+  exact?: boolean;
+  soon?: boolean;
+}

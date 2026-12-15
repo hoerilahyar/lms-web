@@ -38,8 +38,6 @@ async function request<T>(
 
   const result = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
-  console.log(result)
-
   if (!response.ok || !result?.success) {
     logger.warn("API rejected request", { method, path: url.pathname, status: response.status });
     throw new ApiError(result?.message ?? "Request failed", response.status, result);

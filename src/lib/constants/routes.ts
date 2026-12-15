@@ -4,6 +4,7 @@ export const ROUTES = {
   refreshSession: "/api/auth/refresh",
   sessionExpired: "/api/auth/expired",
   admin: "/admin",
+  adminMenus: "/admin/menus",
   instructor: "/instructor",
   student: "/student",
 } as const;
