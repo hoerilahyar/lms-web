@@ -1,110 +1,87 @@
 # LMS-web
 
-Learning Management System web app built with Next.js (App Router), TypeScript, and Tailwind CSS.
-All data comes from a REST API. Roles: **admin**, **instructor**, and **student**, each with its own dashboard.
+Learning Management System web app built with Next.js (App Router), TypeScript and Tailwind CSS.
+All data comes from the Go REST API (`lms-api`). Roles: **admin**, **instructor**, **student**, each with its own dashboard and a menu loaded from the API.
 
 ## Requirements
-- Node.js 20.9 or later
 
-## Getting Started
+- Node.js 20+
+- `lms-api` running at `http://localhost:8080/api/v1` with the `GET /menu` endpoint added
+
+## Getting started
+
 ```bash
 npm install
-npm run api    # terminal 1: mock API on http://localhost:8080
-npm run dev    # terminal 2: http://localhost:3000
+cp .env.example .env
+# put a random value in SESSION_SECRET (at least 32 characters):
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+npm run dev
 ```
 
-`npm run dev` creates `.env` automatically (with a random `SESSION_SECRET`) if it does not exist.
-For `build`/`start`, run `npm run setup` once or provide the variables yourself.
+Open http://localhost:3000 and sign in.
 
-Demo accounts (mock API only), password `password`:
+## Environment variables
 
-| Email | Role | Lands on |
-|---|---|---|
-| `admin@lms.test` | admin | `/admin` |
-| `instructor@lms.test` | instructor | `/instructor` |
-| `student@lms.test` | student | `/student` |
+| Name | Description |
+| --- | --- |
+| `APP_NAME` | Application name shown in the UI |
+| `API_URL` | Base URL of the Go API, e.g. `http://localhost:8080/api/v1` |
+| `API_TIMEOUT` | Request timeout in milliseconds |
+| `SESSION_SECRET` | Key for encrypting the session cookie (32+ characters) |
+| `SESSION_COOKIE_NAME` | Cookie name (default `lms_session`) |
+| `SESSION_MAX_AGE` | Cookie lifetime in seconds; match the API refresh token TTL (default 604800) |
 
-## How It Works
-- `/login` is shared. After signing in, each role is redirected to its own dashboard.
-- Opening another role's pages redirects you back to your own dashboard.
-- The session (API token + user) is encrypted in an httpOnly cookie. The browser never sees the token.
-- If the API rejects the token (401), the session is cleared and you are sent to `/login`.
-
-## Project Structure
-```
-mock-api/            Mock API for local development
-scripts/             setup-env.mjs (creates .env)
-src/
-├── app/
-│   ├── (auth)/login/        Sign-in page
-│   ├── (app)/               Authenticated area (header + sidebar layout)
-│   │   ├── admin/           Admin dashboard
-│   │   ├── instructor/      Instructor dashboard
-│   │   └── student/         Student dashboard
-│   └── api/auth/expired/    Clears an expired session
-├── components/
-│   ├── layout/              AppShell, Brand, header/, sidebar/
-│   └── ui/                  Button, Input, Card, Badge, StatCard, ...
-├── features/                Feature-specific UI and server actions
-│   ├── auth/                actions.ts, components/
-│   └── dashboard/           components/ (one dashboard per role)
-├── lib/
-│   ├── api/                 HTTP client
-│   ├── auth/                session.ts, guard.ts
-│   ├── config/              env validation
-│   ├── constants/           routes, roles, navigation
-│   ├── errors/  logger/  middleware/  utils/  validators/
-├── services/                One file per API resource
-├── types/                   Shared TypeScript types
-└── proxy.ts                 Redirects visitors without a session to /login
-```
-
-Data flow: `page.tsx` → `services/*` → `lib/api` → backend.
-
-## Adding a Feature (example: courses for instructors)
-1. Types in `src/types/course.ts`
-2. Endpoints in `src/services/course.service.ts`
-3. UI and actions in `src/features/courses/`
-4. Page at `src/app/(app)/instructor/courses/page.tsx`, calling `callApiAs("instructor", ...)`
-5. In `src/lib/constants/navigation.ts`, remove `soon: true` from the matching menu item
-
-## Environment Variables
-| Name | Description | Default |
-|---|---|---|
-| `APP_NAME` | Application name shown in the UI | `LMS` |
-| `API_URL` | Backend API base URL | required |
-| `API_TIMEOUT` | Request timeout in ms | `30000` |
-| `SESSION_SECRET` | Session encryption key, min. 32 characters | required |
-| `SESSION_COOKIE_NAME` | Session cookie name | `lms_session` |
-| `SESSION_MAX_AGE` | Session lifetime in seconds | `86400` |
-
-## API Contract
-All responses use this format:
-```json
-{ "success": true, "message": "OK", "data": {} }
-```
-
-| Method | Path | Auth | `data` |
-|---|---|---|---|
-| POST | `/auth/login` `{ email, password }` | - | `{ token, user: { id, name, email, role } }` |
-| POST | `/auth/logout` | Bearer | `null` |
-| GET | `/admin/dashboard` | Bearer (admin) | `{ stats, recentUsers: [{ id, name, email, role, createdAt }] }` |
-| GET | `/instructor/dashboard` | Bearer (instructor) | `{ stats, courses: [{ id, title, students, lessons }] }` |
-| GET | `/student/dashboard` | Bearer (student) | `{ stats, courses: [{ id, title, instructor, progress }] }` |
-
-`stats` is `[{ label, value, unit? }]`. `role` is `admin`, `instructor`, or `student`.
-Return `401` for a missing/invalid token and `403` for the wrong role. The types live in `src/types/`.
+Never commit `.env`; only `.env.example` is tracked.
 
 ## Scripts
-| Command | Description |
-|---|---|
-| `npm run dev` | Development server |
-| `npm run build` / `npm start` | Production build / run |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript check |
-| `npm run api` | Mock API |
-| `npm run setup` | Create `.env` |
 
-## Security Notes
-- The mock API is for development only. Never commit `.env`.
-- The backend must verify the token and role on every request. The checks in this app only control what is shown.
+`npm run dev`, `npm run build`, `npm run start`, `npm run lint`, `npm run typecheck`
+
+## Structure
+
+```
+src/
+  app/            Routes: (auth)/login, (app)/{admin,instructor,student}, api/auth/{refresh,expired}
+  components/     ui/ (primitives) and layout/ (AppShell, header, sidebar)
+  features/       Feature modules (auth, dashboard)
+  lib/            api client, auth (session, guard), constants, validators, utils, logger
+  services/       Calls to the API (auth, menu, dashboard)
+  types/          Shared types
+  proxy.ts        Fast cookie check; forwards the current path
+```
+
+## Auth flow
+
+- Login calls `POST /auth/login`. Tokens and user are stored in an encrypted httpOnly cookie (AES-256-GCM); the browser never sees them.
+- `/` redirects to the dashboard of the user's primary role (admin > instructor > student). Opening another role's pages redirects to your own dashboard.
+- On API 401 the server redirects to `/api/auth/refresh`, which rotates the tokens (`POST /auth/refresh`) and returns to the same page. A 30 s cooldown prevents refresh loops; if refresh fails the session is cleared and you go to `/login`.
+- Logout calls `POST /auth/logout` to revoke the refresh token, then clears the cookie.
+
+## Dynamic menu
+
+The sidebar is loaded from `GET /menu` (the API filters items by the user's role and permissions). The response is validated with zod; `href` must be an internal path. If the call fails, a fallback menu with a dashboard link is shown. Items with `soon: true` are shown disabled.
+
+## API contract
+
+| Endpoint | Used for |
+| --- | --- |
+| `POST /auth/login` | Sign in |
+| `POST /auth/refresh` | Rotate tokens |
+| `POST /auth/logout` | Revoke the refresh token |
+| `GET /menu` | Sidebar items |
+| `GET /users`, `GET /roles` | Admin dashboard statistics (needs `user.read`, `role.read`) |
+| `GET /users/profile` | Instructor/student dashboard |
+
+Responses use the envelope `{ success, message, data }`.
+
+## Adding a feature
+
+1. Add a service in `src/services/` that calls the API through `lib/api`.
+2. Add types in `src/types/` and a zod schema in `lib/validators/` if the data is untrusted.
+3. Put UI in `src/features/<name>/components/`.
+4. Add the page under the role's folder in `src/app/(app)/` and call `callApiAs` in the page (the layout check alone is not enough).
+5. Add the menu item in the API's `menus` table.
+
+## Notes
+
+Instructor and student dashboards show only the account profile and permissions until the API has a course module.

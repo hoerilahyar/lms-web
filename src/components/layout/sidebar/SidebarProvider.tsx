@@ -10,7 +10,7 @@ interface SidebarContextValue {
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
 
-/** Menyimpan status buka/tutup sidebar di layar kecil. */
+/** Holds the sidebar open/closed state on small screens. */
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((value) => !value), []);

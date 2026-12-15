@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
-import type { NavItem } from "@/lib/constants";
+import type { NavItem } from "@/types/menu";
 import { cn } from "@/lib/utils/cn";
 
 interface SidebarNavProps {
@@ -20,7 +20,7 @@ export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
       {items.map((item) => {
         if (item.soon) {
           return (
-            <span key={item.href} aria-disabled="true" className={cn(base, "cursor-not-allowed opacity-50")}>
+            <span key={item.id} aria-disabled="true" className={cn(base, "cursor-not-allowed opacity-50")}>
               <Icon name={item.icon} />
               {item.label}
               <span className="ml-auto text-[10px] uppercase tracking-wide">Soon</span>
@@ -34,7 +34,7 @@ export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
 
         return (
           <Link
-            key={item.href}
+            key={item.id}
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}

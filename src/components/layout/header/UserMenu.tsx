@@ -3,7 +3,7 @@ import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import { initials } from "@/lib/utils/format";
 import type { User } from "@/types/auth";
 
-// Dropdown memakai <details>, jadi tanpa JavaScript tambahan.
+// The dropdown uses <details>, so no extra JavaScript is needed.
 export function UserMenu({ user }: { user: User }) {
   return (
     <details className="relative">

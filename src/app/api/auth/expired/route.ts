@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { destroySession } from "@/lib/auth/session";
 import { ROUTES } from "@/lib/constants";
 
-// Dipanggil saat API menolak token (kedaluwarsa/dicabut): hapus cookie lalu minta login ulang.
-// Cookie tidak bisa dihapus saat render halaman, jadi dilakukan lewat route handler ini.
+// Called when the API rejects the token (expired/revoked): clear the cookie and ask the user to sign in again.
+// Cookies cannot be deleted while rendering a page, so this route handler does it.
 export async function GET(request: Request) {
   await destroySession();
   return NextResponse.redirect(new URL(ROUTES.login, request.url));

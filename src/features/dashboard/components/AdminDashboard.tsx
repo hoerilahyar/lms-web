@@ -1,7 +1,7 @@
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { RoleBadge } from "@/components/ui/RoleBadge";
 import { formatDate } from "@/lib/utils/format";
 import type { User } from "@/types/auth";
 import type { AdminDashboard as AdminDashboardData } from "@/types/dashboard";
@@ -23,7 +23,7 @@ export function AdminDashboard({ user, data }: { user: User; data: AdminDashboar
                   <tr>
                     <th className="py-2 pr-4 font-medium">Name</th>
                     <th className="py-2 pr-4 font-medium">Email</th>
-                    <th className="py-2 pr-4 font-medium">Role</th>
+                    <th className="py-2 pr-4 font-medium">Status</th>
                     <th className="py-2 font-medium">Joined</th>
                   </tr>
                 </thead>
@@ -33,7 +33,7 @@ export function AdminDashboard({ user, data }: { user: User; data: AdminDashboar
                       <td className="py-3 pr-4">{u.name}</td>
                       <td className="py-3 pr-4 opacity-70">{u.email}</td>
                       <td className="py-3 pr-4">
-                        <RoleBadge role={u.role} />
+                        <Badge tone={u.isActive ? "green" : "neutral"}>{u.isActive ? "Active" : "Inactive"}</Badge>
                       </td>
                       <td className="py-3 opacity-70">{formatDate(u.createdAt)}</td>
                     </tr>

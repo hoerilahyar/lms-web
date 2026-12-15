@@ -3,7 +3,7 @@
 import { Icon } from "@/components/ui/Icon";
 import { useSidebar } from "./SidebarProvider";
 
-/** Tombol menu, hanya tampil di layar kecil. */
+/** Menu button, shown on small screens only. */
 export function SidebarToggle() {
   const { open, toggle } = useSidebar();
   return (

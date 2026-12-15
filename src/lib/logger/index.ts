@@ -1,4 +1,4 @@
-// Logger server sederhana. Jangan mencatat password atau token.
+// Simple server logger. Never log passwords or tokens.
 type Meta = Record<string, unknown>;
 
 const write = (level: "info" | "warn" | "error", message: string, meta?: Meta) =>

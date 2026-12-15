@@ -38,6 +38,8 @@ async function request<T>(
 
   const result = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
+  console.log(result)
+
   if (!response.ok || !result?.success) {
     logger.warn("API rejected request", { method, path: url.pathname, status: response.status });
     throw new ApiError(result?.message ?? "Request failed", response.status, result);
@@ -46,7 +48,7 @@ async function request<T>(
   return result.data;
 }
 
-/** Semua method mengembalikan isi `data` dari respons API. */
+/** Every method returns the `data` field of the API response. */
 export const api = {
   get: <T>(url: string, options?: ApiRequestOptions) => request<T>("GET", url, undefined, options),
   post: <T>(url: string, body?: unknown, options?: ApiRequestOptions) => request<T>("POST", url, body, options),

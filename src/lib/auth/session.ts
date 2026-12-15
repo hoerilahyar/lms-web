@@ -5,9 +5,10 @@ import { cache } from "react";
 import { env } from "@/lib/config/env";
 import type { LoginResult } from "@/types/auth";
 
-// Token dan data user disimpan terenkripsi (AES-256-GCM) di cookie httpOnly,
-// sehingga tidak bisa dibaca atau diubah dari browser.
-export type Session = LoginResult & { expiresAt: number };
+// Tokens and user data are stored encrypted (AES-256-GCM) in an httpOnly cookie,
+// so they cannot be read or modified from the browser.
+// issuedAt: when the session was created/renewed (prevents refresh loops). expiresAt: cookie lifetime limit.
+export type Session = LoginResult & { issuedAt: number; expiresAt: number };
 
 const key = createHash("sha256").update(env.SESSION_SECRET).digest();
 
@@ -31,8 +32,9 @@ function decrypt(value: string): Session | null {
 }
 
 export async function createSession(result: LoginResult) {
-  const expiresAt = Date.now() + env.SESSION_MAX_AGE * 1000;
-  (await cookies()).set(env.SESSION_COOKIE_NAME, encrypt({ ...result, expiresAt }), {
+  const issuedAt = Date.now();
+  const expiresAt = issuedAt + env.SESSION_MAX_AGE * 1000;
+  (await cookies()).set(env.SESSION_COOKIE_NAME, encrypt({ ...result, issuedAt, expiresAt }), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -41,7 +43,7 @@ export async function createSession(result: LoginResult) {
   });
 }
 
-/** Di-cache per request, aman dipanggil berkali-kali. */
+/** Cached per request, safe to call many times. */
 export const getSession = cache(async (): Promise<Session | null> => {
   const value = (await cookies()).get(env.SESSION_COOKIE_NAME)?.value;
   const session = value ? decrypt(value) : null;

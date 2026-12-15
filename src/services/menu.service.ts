@@ -3,5 +3,6 @@ import { api } from "@/lib/api";
 import { menuSchema } from "@/lib/validators/menu";
 
 export const menuService = {
-  get: async (token: string) => menuSchema.parse(await api.get<unknown>("/menu", { token })),
+  /** Menu for the role of the token owner. */
+  get: async (token: string) => menuSchema.parse(await api.get<unknown>("/my-menu", { token })),
 };

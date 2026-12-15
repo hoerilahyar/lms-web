@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/auth/guard";
 
-// Semua halaman di bawah /instructor hanya untuk peran instructor.
+// Every page under /instructor is for the instructor role only.
 export default async function InstructorLayout({ children }: { children: React.ReactNode }) {
   await requireRole("instructor");
   return children;

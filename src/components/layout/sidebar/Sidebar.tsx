@@ -1,6 +1,6 @@
 "use client";
 
-import type { NavItem } from "@/lib/constants";
+import type { NavItem } from "@/types/menu";
 import { cn } from "@/lib/utils/cn";
 import { Brand } from "../Brand";
 import { SidebarNav } from "./SidebarNav";

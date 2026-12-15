@@ -10,4 +10,3 @@ export const initials = (name: string) =>
     .map((word) => word.charAt(0).toUpperCase())
     .join("");
 
-export const pluralize = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;

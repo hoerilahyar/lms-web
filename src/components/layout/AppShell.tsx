@@ -12,6 +12,7 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+/** Page frame after login: left sidebar, top header, centered content. */
 export function AppShell({ user, appName, menu, children }: AppShellProps) {
   return (
     <SidebarProvider>
